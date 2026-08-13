@@ -28,9 +28,11 @@ class Empleado(Base):
     empresa_id: Mapped[int] = mapped_column(ForeignKey("empresas.id", ondelete="CASCADE"), index=True)
     nombre: Mapped[str] = mapped_column(String(120), nullable=False)
     email: Mapped[str] = mapped_column(String(255), nullable=False, unique=True, index=True)
+    puesto: Mapped[str] = mapped_column(String(80), nullable=False, default="Profesional")
 
     empresa: Mapped["Empresa"] = relationship(back_populates="empleados")
     citas: Mapped[list["Cita"]] = relationship(back_populates="empleado")
+    usuarios: Mapped[list["Usuario"]] = relationship(back_populates="empleado")
 
 
 class Servicio(Base):
@@ -75,5 +77,11 @@ class Usuario(Base):
         nullable=True,
         index=True,
     )
+    empleado_id: Mapped[int | None] = mapped_column(
+        ForeignKey("empleados.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
 
     empresa: Mapped["Empresa | None"] = relationship(back_populates="usuarios")
+    empleado: Mapped["Empleado | None"] = relationship(back_populates="usuarios")

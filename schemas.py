@@ -21,6 +21,7 @@ class EmpresaCreate(EmpresaBase):
 class EmpleadoBase(BaseModel):
     nombre: str = Field(min_length=2, max_length=120)
     email: EmailStr
+    puesto: str = Field(min_length=2, max_length=80)
 
 
 class EmpleadoOut(EmpleadoBase):
@@ -74,6 +75,7 @@ class UsuarioOut(BaseModel):
     nombre: str
     role: str
     empresa_id: int | None = None
+    empleado_id: int | None = None
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -82,3 +84,17 @@ class UsuarioAdminCreate(BaseModel):
     nombre: str = Field(min_length=2, max_length=120)
     password: str = Field(min_length=8, max_length=128)
     empresa_id: int = Field(gt=0)
+
+
+class SeedCredential(BaseModel):
+    rol: str
+    email: str
+    password: str
+    nombre: str
+
+
+class SeedCompanySummary(BaseModel):
+    empresa_id: int
+    empresa_nombre: str
+    admin: SeedCredential
+    empleados: list[SeedCredential]

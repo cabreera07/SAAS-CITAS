@@ -267,10 +267,10 @@
         <p class="mono" style="margin:6px 0 0">Credenciales iniciales dev: admin@saas.local / Admin123!</p>
       </article>
 
-      <article class="card">
+      <article class="card superadmin-only">
         <h2>Acciones rapidas</h2>
         <div class="toolbar">
-          <button id="btnBootstrap" class="btn-primary">Crear datos demo</button>
+          <button id="btnBootstrap" class="btn-primary">Reset y carga realista</button>
           <button id="btnRefresh">Actualizar tablas</button>
         </div>
         <div id="status" class="status info">Inicia sesion para operar.</div>
@@ -322,7 +322,7 @@
         </form>
       </article>
 
-      <article class="card">
+      <article class="card write-form">
         <h2>Empleado</h2>
         <form id="formEmpleado">
           <div class="rows">
@@ -345,7 +345,7 @@
         </form>
       </article>
 
-      <article class="card">
+      <article class="card write-form">
         <h2>Servicio</h2>
         <form id="formServicio">
           <div class="rows">
@@ -372,7 +372,7 @@
         </form>
       </article>
 
-      <article class="card">
+      <article class="card write-form">
         <h2>Cita</h2>
         <form id="formCita">
           <div class="rows">
@@ -494,6 +494,7 @@
       userBadge.textContent = `${currentUser.role} | ${currentUser.email} | empresa: ${currentUser.empresa_id ?? 'n/a'}`;
       const isSuper = currentUser.role === 'superadmin';
       document.querySelectorAll('.superadmin-only').forEach(el => el.style.display = isSuper ? 'block' : 'none');
+      document.querySelectorAll('.write-form').forEach(el => el.style.display = currentUser.role === 'empleado' ? 'none' : 'block');
 
       const tenantInputs = [
         document.getElementById('empleadoEmpresaId'),
@@ -574,17 +575,18 @@
 
     document.getElementById('btnBootstrap').addEventListener('click', async () => {
       try {
-        const data = await api('POST', '/demo/bootstrap');
-        document.getElementById('filtroEmpresaId').value = data.empresa_id;
-        document.getElementById('empleadoEmpresaId').value = data.empresa_id;
-        document.getElementById('servicioEmpresaId').value = data.empresa_id;
-        document.getElementById('citaEmpresaId').value = data.empresa_id;
-        document.getElementById('citaEmpleadoId').value = data.empleado_id;
-        document.getElementById('citaServicioId').value = data.servicio_id;
-        setStatus(`Demo creado. Empresa ${data.empresa_id}. Admin: ${data.admin_email} / ${data.admin_password}`, 'ok');
+        const data = await api('POST', '/demo/reset-realistic');
+        if (data.length > 0) {
+          document.getElementById('filtroEmpresaId').value = data[0].empresa_id;
+          document.getElementById('empleadoEmpresaId').value = data[0].empresa_id;
+          document.getElementById('servicioEmpresaId').value = data[0].empresa_id;
+          document.getElementById('citaEmpresaId').value = data[0].empresa_id;
+          document.getElementById('adminEmpresaId').value = data[0].empresa_id;
+        }
+        setStatus('Base reseteada con empresas realistas. Revisa credenciales por API o README de esta sesion.', 'ok');
         await refreshTables();
       } catch (err) {
-        setStatus(`Error bootstrap: ${err.message}`, 'error');
+        setStatus(`Error en reseteo: ${err.message}`, 'error');
       }
     });
 
