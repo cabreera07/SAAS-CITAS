@@ -14,6 +14,10 @@ class EmpresaOut(EmpresaBase):
     model_config = ConfigDict(from_attributes=True)
 
 
+class EmpresaCreate(EmpresaBase):
+    pass
+
+
 class EmpleadoBase(BaseModel):
     nombre: str = Field(min_length=2, max_length=120)
     email: EmailStr
@@ -23,6 +27,10 @@ class EmpleadoOut(EmpleadoBase):
     id: int
     empresa_id: int
     model_config = ConfigDict(from_attributes=True)
+
+
+class EmpleadoCreate(EmpleadoBase):
+    empresa_id: int = Field(gt=0)
 
 
 class ServicioBase(BaseModel):
@@ -35,6 +43,10 @@ class ServicioOut(ServicioBase):
     id: int
     empresa_id: int
     model_config = ConfigDict(from_attributes=True)
+
+
+class ServicioCreate(ServicioBase):
+    empresa_id: int = Field(gt=0)
 
 
 class CitaCreate(BaseModel):

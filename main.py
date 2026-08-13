@@ -1,11 +1,14 @@
 import os
 
 from fastapi import Depends, FastAPI, Header, HTTPException, status
+from dotenv import load_dotenv
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from models import Base, Cita, Empleado, Empresa, Servicio
-from schemas import CitaCreate, CitaOut
+from schemas import CitaCreate, CitaOut, EmpleadoCreate, EmpleadoOut, EmpresaCreate, EmpresaOut, ServicioCreate, ServicioOut
+
+load_dotenv()
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
@@ -40,6 +43,50 @@ def get_empresa_id(x_empresa_id: int = Header(..., alias="X-Empresa-Id")) -> int
 @app.get("/health")
 def healthcheck() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.post("/empresas/", response_model=EmpresaOut, status_code=status.HTTP_201_CREATED)
+def crear_empresa(payload: EmpresaCreate, db: Session = Depends(get_db)) -> Empresa:
+    empresa = Empresa(nombre=payload.nombre, zona_horaria=payload.zona_horaria)
+    db.add(empresa)
+    db.commit()
+    db.refresh(empresa)
+    return empresa
+
+
+@app.post("/empleados/", response_model=EmpleadoOut, status_code=status.HTTP_201_CREATED)
+def crear_empleado(payload: EmpleadoCreate, db: Session = Depends(get_db)) -> Empleado:
+    empresa = db.get(Empresa, payload.empresa_id)
+    if empresa is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Empresa no encontrada")
+
+    empleado = Empleado(
+        empresa_id=payload.empresa_id,
+        nombre=payload.nombre,
+        email=str(payload.email),
+    )
+    db.add(empleado)
+    db.commit()
+    db.refresh(empleado)
+    return empleado
+
+
+@app.post("/servicios/", response_model=ServicioOut, status_code=status.HTTP_201_CREATED)
+def crear_servicio(payload: ServicioCreate, db: Session = Depends(get_db)) -> Servicio:
+    empresa = db.get(Empresa, payload.empresa_id)
+    if empresa is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Empresa no encontrada")
+
+    servicio = Servicio(
+        empresa_id=payload.empresa_id,
+        nombre=payload.nombre,
+        precio=payload.precio,
+        duracion=payload.duracion,
+    )
+    db.add(servicio)
+    db.commit()
+    db.refresh(servicio)
+    return servicio
 
 
 @app.post("/citas/", response_model=CitaOut, status_code=status.HTTP_201_CREATED)
