@@ -1,4 +1,5 @@
 import os
+from datetime import datetime, timezone
 
 from fastapi import Depends, FastAPI, Header, HTTPException, status
 from dotenv import load_dotenv
@@ -45,6 +46,11 @@ def healthcheck() -> dict[str, str]:
     return {"status": "ok"}
 
 
+@app.get("/")
+def root() -> dict[str, str]:
+    return {"message": "API activa. Usa /docs para probar endpoints."}
+
+
 @app.post("/empresas/", response_model=EmpresaOut, status_code=status.HTTP_201_CREATED)
 def crear_empresa(payload: EmpresaCreate, db: Session = Depends(get_db)) -> Empresa:
     empresa = Empresa(nombre=payload.nombre, zona_horaria=payload.zona_horaria)
@@ -87,6 +93,89 @@ def crear_servicio(payload: ServicioCreate, db: Session = Depends(get_db)) -> Se
     db.commit()
     db.refresh(servicio)
     return servicio
+
+
+@app.get("/empresas/", response_model=list[EmpresaOut])
+def listar_empresas(db: Session = Depends(get_db)) -> list[Empresa]:
+    return list(db.scalars(select(Empresa).order_by(Empresa.id.asc())).all())
+
+
+@app.get("/empleados/", response_model=list[EmpleadoOut])
+def listar_empleados(empresa_id: int, db: Session = Depends(get_db)) -> list[Empleado]:
+    return list(
+        db.scalars(
+            select(Empleado)
+            .where(Empleado.empresa_id == empresa_id)
+            .order_by(Empleado.id.asc())
+        ).all()
+    )
+
+
+@app.get("/servicios/", response_model=list[ServicioOut])
+def listar_servicios(empresa_id: int, db: Session = Depends(get_db)) -> list[Servicio]:
+    return list(
+        db.scalars(
+            select(Servicio)
+            .where(Servicio.empresa_id == empresa_id)
+            .order_by(Servicio.id.asc())
+        ).all()
+    )
+
+
+@app.get("/citas/", response_model=list[CitaOut])
+def listar_citas(
+    empresa_id: int = Depends(get_empresa_id),
+    db: Session = Depends(get_db),
+) -> list[Cita]:
+    return list(
+        db.scalars(
+            select(Cita)
+            .where(Cita.empresa_id == empresa_id)
+            .order_by(Cita.id.asc())
+        ).all()
+    )
+
+
+@app.post("/demo/bootstrap", status_code=status.HTTP_201_CREATED)
+def demo_bootstrap(db: Session = Depends(get_db)) -> dict[str, int | str]:
+    empresa = Empresa(nombre="Clinica Demo", zona_horaria="America/Mexico_City")
+    db.add(empresa)
+    db.flush()
+
+    empleado = Empleado(
+        empresa_id=empresa.id,
+        nombre="Juan Perez",
+        email=f"juan{empresa.id}@demo.com",
+    )
+    servicio = Servicio(
+        empresa_id=empresa.id,
+        nombre="Consulta General",
+        precio=350.00,
+        duracion=30,
+    )
+    db.add(empleado)
+    db.add(servicio)
+    db.flush()
+
+    cita = Cita(
+        empresa_id=empresa.id,
+        empleado_id=empleado.id,
+        servicio_id=servicio.id,
+        cliente_nombre="Maria Lopez",
+        fecha_hora=datetime(2026, 8, 12, 18, 0, tzinfo=timezone.utc),
+        estado="pendiente",
+    )
+    db.add(cita)
+    db.commit()
+    db.refresh(cita)
+
+    return {
+        "message": "Datos demo creados",
+        "empresa_id": empresa.id,
+        "empleado_id": empleado.id,
+        "servicio_id": servicio.id,
+        "cita_id": cita.id,
+    }
 
 
 @app.post("/citas/", response_model=CitaOut, status_code=status.HTTP_201_CREATED)
