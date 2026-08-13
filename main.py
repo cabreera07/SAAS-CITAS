@@ -1,8 +1,10 @@
 import os
 from datetime import datetime, timezone
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, status
 from dotenv import load_dotenv
+from fastapi.responses import FileResponse, RedirectResponse
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -18,6 +20,7 @@ DATABASE_URL = os.getenv(
 
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)
+BASE_DIR = Path(__file__).resolve().parent
 
 app = FastAPI(title="SaaS Reservas Multi-Tenant", version="0.1.0")
 
@@ -47,8 +50,13 @@ def healthcheck() -> dict[str, str]:
 
 
 @app.get("/")
-def root() -> dict[str, str]:
-    return {"message": "API activa. Usa /docs para probar endpoints."}
+def root() -> RedirectResponse:
+    return RedirectResponse(url="/app", status_code=status.HTTP_307_TEMPORARY_REDIRECT)
+
+
+@app.get("/app", include_in_schema=False)
+def app_ui() -> FileResponse:
+    return FileResponse(BASE_DIR / "ui" / "index.html")
 
 
 @app.post("/empresas/", response_model=EmpresaOut, status_code=status.HTTP_201_CREATED)
