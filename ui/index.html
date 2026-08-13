@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Panel de Reservas Multi-Tenant</title>
+  <title>Panel Admin SaaS Citas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -18,6 +18,7 @@
       --line: #d8d2c2;
       --danger: #9f2d2d;
       --ok: #14663f;
+      --muted: #6a6e64;
     }
 
     * { box-sizing: border-box; }
@@ -74,15 +75,6 @@
       animation: rise 0.5s ease both;
     }
 
-    .card:nth-child(2) { animation-delay: 0.06s; }
-    .card:nth-child(3) { animation-delay: 0.12s; }
-    .card:nth-child(4) { animation-delay: 0.18s; }
-
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
     .card h2 {
       margin: 0 0 10px;
       font-size: 1.15rem;
@@ -116,6 +108,11 @@
       border-radius: 8px;
       padding: 9px 10px;
       background: #fff;
+    }
+
+    input[readonly] {
+      background: #f8f8f4;
+      color: #5b5b5b;
     }
 
     button {
@@ -173,6 +170,35 @@
       background: #fff4f4;
     }
 
+    .status.info {
+      border-color: #bfddff;
+      color: #134f8a;
+      background: #f1f8ff;
+    }
+
+    .mono {
+      font-family: "IBM Plex Mono", monospace;
+      color: var(--accent-2);
+      font-weight: 600;
+    }
+
+    .badge {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-family: "IBM Plex Mono", monospace;
+    }
+
+    .auth-inline {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
@@ -199,14 +225,9 @@
       letter-spacing: 0.5px;
     }
 
-    .mono {
-      font-family: "IBM Plex Mono", monospace;
-      color: var(--accent-2);
-      font-weight: 600;
-    }
-
     @media (max-width: 980px) {
       .rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .auth-inline { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 620px) {
@@ -219,22 +240,44 @@
 <body>
   <div class="wrap">
     <section class="hero">
-      <h1>Panel Admin de Reservas</h1>
-      <p>Esta pantalla es para ti (admin), no para cliente final. Crea empresa, colaboradores, servicios y citas sin usar Swagger.</p>
+      <h1>Panel Admin SaaS Citas</h1>
+      <p>Esta interfaz es tu backoffice. Aqui administras empresas, empleados, servicios y citas por tenant con login por roles.</p>
     </section>
 
     <section class="grid">
+      <article class="card">
+        <h2>Sesion</h2>
+        <form id="formLogin" class="auth-inline">
+          <div class="field">
+            <label for="loginEmail">Email</label>
+            <input id="loginEmail" type="email" value="admin@saas.local" required>
+          </div>
+          <div class="field">
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" type="password" value="Admin123!" required>
+          </div>
+          <div class="field">
+            <button type="submit" class="btn-primary">Iniciar sesion</button>
+          </div>
+        </form>
+        <div class="toolbar" style="margin-top:10px">
+          <span id="userBadge" class="badge">Sin sesion</span>
+          <button id="btnLogout">Cerrar sesion</button>
+        </div>
+        <p class="mono" style="margin:6px 0 0">Credenciales iniciales dev: admin@saas.local / Admin123!</p>
+      </article>
+
       <article class="card">
         <h2>Acciones rapidas</h2>
         <div class="toolbar">
           <button id="btnBootstrap" class="btn-primary">Crear datos demo</button>
           <button id="btnRefresh">Actualizar tablas</button>
         </div>
-        <div id="status" class="status">Listo para trabajar.</div>
+        <div id="status" class="status info">Inicia sesion para operar.</div>
       </article>
 
-      <article class="card">
-        <h2>Empresa</h2>
+      <article class="card superadmin-only">
+        <h2>Empresa (superadmin)</h2>
         <form id="formEmpresa">
           <div class="rows">
             <div class="field">
@@ -248,6 +291,33 @@
           </div>
           <div style="margin-top:10px">
             <button type="submit" class="btn-primary">Crear empresa</button>
+          </div>
+        </form>
+      </article>
+
+      <article class="card superadmin-only">
+        <h2>Usuario Admin Empresa (superadmin)</h2>
+        <form id="formUsuarioAdmin">
+          <div class="rows">
+            <div class="field">
+              <label for="adminEmpresaId">Empresa ID</label>
+              <input id="adminEmpresaId" type="number" min="1" required>
+            </div>
+            <div class="field">
+              <label for="adminNombre">Nombre</label>
+              <input id="adminNombre" required>
+            </div>
+            <div class="field">
+              <label for="adminEmail">Email</label>
+              <input id="adminEmail" type="email" required>
+            </div>
+            <div class="field">
+              <label for="adminPassword">Password</label>
+              <input id="adminPassword" type="text" value="Admin123!" required>
+            </div>
+          </div>
+          <div style="margin-top:10px">
+            <button type="submit" class="btn-primary">Crear usuario admin_empresa</button>
           </div>
         </form>
       </article>
@@ -307,7 +377,7 @@
         <form id="formCita">
           <div class="rows">
             <div class="field">
-              <label for="citaEmpresaId">Empresa ID (header)</label>
+              <label for="citaEmpresaId">Empresa ID</label>
               <input id="citaEmpresaId" type="number" min="1" required>
             </div>
             <div class="field">
@@ -343,7 +413,7 @@
 
       <article class="card">
         <h2>Tablas</h2>
-        <p style="margin-top:0">Filtrar por Empresa ID para ver Empleados, Servicios y Citas.</p>
+        <p style="margin-top:0">Filtra por Empresa ID si eres superadmin. Si eres admin_empresa, el filtro es tu empresa.</p>
         <div class="rows">
           <div class="field">
             <label for="filtroEmpresaId">Empresa ID filtro</label>
@@ -368,22 +438,38 @@
 
   <script>
     const statusBox = document.getElementById('status');
+    const userBadge = document.getElementById('userBadge');
+    const tokenKey = 'saas_token';
+    let token = localStorage.getItem(tokenKey);
+    let currentUser = null;
 
-    function setStatus(message, kind = '') {
+    function setStatus(message, kind = 'info') {
       statusBox.textContent = message;
-      statusBox.className = `status ${kind}`.trim();
+      statusBox.className = `status ${kind}`;
     }
 
-    async function api(method, url, body = null, headers = {}) {
-      const init = {
-        method,
-        headers: { 'Content-Type': 'application/json', ...headers }
-      };
-      if (body) init.body = JSON.stringify(body);
+    function authHeaders(extra = {}) {
+      const headers = { ...extra };
+      if (token) headers.Authorization = `Bearer ${token}`;
+      return headers;
+    }
+
+    async function api(method, url, body = null, headers = {}, isForm = false) {
+      const init = { method, headers: authHeaders(headers) };
+      if (!isForm) {
+        init.headers['Content-Type'] = 'application/json';
+      }
+      if (body) {
+        init.body = isForm ? body : JSON.stringify(body);
+      }
       const res = await fetch(url, init);
       const text = await res.text();
       let data = {};
-      try { data = text ? JSON.parse(text) : {}; } catch { data = { raw: text }; }
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch {
+        data = { raw: text };
+      }
       if (!res.ok) {
         throw new Error(data.detail || JSON.stringify(data));
       }
@@ -398,18 +484,93 @@
       return `<table><thead>${head}</thead><tbody>${body}</tbody></table>`;
     }
 
+    function applyRoleUI() {
+      if (!currentUser) {
+        userBadge.textContent = 'Sin sesion';
+        document.querySelectorAll('.superadmin-only').forEach(el => el.style.display = 'none');
+        return;
+      }
+
+      userBadge.textContent = `${currentUser.role} | ${currentUser.email} | empresa: ${currentUser.empresa_id ?? 'n/a'}`;
+      const isSuper = currentUser.role === 'superadmin';
+      document.querySelectorAll('.superadmin-only').forEach(el => el.style.display = isSuper ? 'block' : 'none');
+
+      const tenantInputs = [
+        document.getElementById('empleadoEmpresaId'),
+        document.getElementById('servicioEmpresaId'),
+        document.getElementById('citaEmpresaId'),
+        document.getElementById('filtroEmpresaId'),
+      ];
+
+      if (!isSuper && currentUser.empresa_id) {
+        tenantInputs.forEach(i => {
+          i.value = currentUser.empresa_id;
+          i.readOnly = true;
+        });
+      } else {
+        tenantInputs.forEach(i => i.readOnly = false);
+      }
+    }
+
+    async function loadMe() {
+      if (!token) {
+        currentUser = null;
+        applyRoleUI();
+        return;
+      }
+      try {
+        currentUser = await api('GET', '/auth/me');
+        applyRoleUI();
+        setStatus('Sesion activa.', 'ok');
+      } catch (err) {
+        token = null;
+        currentUser = null;
+        localStorage.removeItem(tokenKey);
+        applyRoleUI();
+        setStatus(`Sesion invalida: ${err.message}`, 'error');
+      }
+    }
+
     async function refreshTables() {
+      if (!token) throw new Error('Debes iniciar sesion');
+
       const empresaId = Number(document.getElementById('filtroEmpresaId').value || 1);
+      const isSuper = currentUser?.role === 'superadmin';
+
       const empresas = await api('GET', '/empresas/');
-      const empleados = await api('GET', `/empleados/?empresa_id=${empresaId}`);
-      const servicios = await api('GET', `/servicios/?empresa_id=${empresaId}`);
-      const citas = await api('GET', '/citas/', null, { 'X-Empresa-Id': String(empresaId) });
+      const empleados = await api('GET', isSuper ? `/empleados/?empresa_id=${empresaId}` : '/empleados/');
+      const servicios = await api('GET', isSuper ? `/servicios/?empresa_id=${empresaId}` : '/servicios/');
+      const citas = await api('GET', '/citas/', null, isSuper ? { 'X-Empresa-Id': String(empresaId) } : {});
 
       document.getElementById('tblEmpresas').innerHTML = asTable(empresas);
       document.getElementById('tblEmpleados').innerHTML = asTable(empleados);
       document.getElementById('tblServicios').innerHTML = asTable(servicios);
       document.getElementById('tblCitas').innerHTML = asTable(citas);
     }
+
+    document.getElementById('formLogin').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const form = new URLSearchParams();
+        form.append('username', document.getElementById('loginEmail').value);
+        form.append('password', document.getElementById('loginPassword').value);
+        const data = await api('POST', '/auth/login', form, { 'Content-Type': 'application/x-www-form-urlencoded' }, true);
+        token = data.access_token;
+        localStorage.setItem(tokenKey, token);
+        await loadMe();
+        await refreshTables();
+      } catch (err) {
+        setStatus(`Error login: ${err.message}`, 'error');
+      }
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      token = null;
+      currentUser = null;
+      localStorage.removeItem(tokenKey);
+      applyRoleUI();
+      setStatus('Sesion cerrada.', 'info');
+    });
 
     document.getElementById('btnBootstrap').addEventListener('click', async () => {
       try {
@@ -420,7 +581,7 @@
         document.getElementById('citaEmpresaId').value = data.empresa_id;
         document.getElementById('citaEmpleadoId').value = data.empleado_id;
         document.getElementById('citaServicioId').value = data.servicio_id;
-        setStatus(`Demo creado: Empresa ${data.empresa_id}, Empleado ${data.empleado_id}, Servicio ${data.servicio_id}, Cita ${data.cita_id}`, 'ok');
+        setStatus(`Demo creado. Empresa ${data.empresa_id}. Admin: ${data.admin_email} / ${data.admin_password}`, 'ok');
         await refreshTables();
       } catch (err) {
         setStatus(`Error bootstrap: ${err.message}`, 'error');
@@ -448,10 +609,27 @@
         document.getElementById('empleadoEmpresaId').value = data.id;
         document.getElementById('servicioEmpresaId').value = data.id;
         document.getElementById('citaEmpresaId').value = data.id;
+        document.getElementById('adminEmpresaId').value = data.id;
         setStatus(`Empresa creada con ID ${data.id}`, 'ok');
         await refreshTables();
       } catch (err) {
         setStatus(`Error creando empresa: ${err.message}`, 'error');
+      }
+    });
+
+    document.getElementById('formUsuarioAdmin').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const payload = {
+          empresa_id: Number(document.getElementById('adminEmpresaId').value),
+          nombre: document.getElementById('adminNombre').value,
+          email: document.getElementById('adminEmail').value,
+          password: document.getElementById('adminPassword').value,
+        };
+        const data = await api('POST', '/usuarios/admin-empresa', payload);
+        setStatus(`Usuario admin creado: ${data.email}`, 'ok');
+      } catch (err) {
+        setStatus(`Error creando usuario admin: ${err.message}`, 'error');
       }
     });
 
@@ -503,7 +681,10 @@
           fecha_hora: iso,
           estado: document.getElementById('citaEstado').value,
         };
-        const data = await api('POST', '/citas/', payload, { 'X-Empresa-Id': String(empresaId) });
+
+        const isSuper = currentUser?.role === 'superadmin';
+        const headers = isSuper ? { 'X-Empresa-Id': String(empresaId) } : {};
+        const data = await api('POST', '/citas/', payload, headers);
         setStatus(`Cita creada con ID ${data.id}`, 'ok');
         await refreshTables();
       } catch (err) {
@@ -519,7 +700,11 @@
       }
     });
 
-    refreshTables().catch(err => setStatus(`Carga inicial con aviso: ${err.message}`, 'error'));
+    loadMe().then(() => {
+      if (token) {
+        refreshTables().catch(err => setStatus(`Carga inicial con aviso: ${err.message}`, 'error'));
+      }
+    });
   </script>
 </body>
 </html>

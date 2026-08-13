@@ -19,11 +19,26 @@ Copy-Item .env.example .env
 uvicorn main:app --reload
 ```
 
-## 4) Probar en Swagger
+## 4) Abrir panel admin web (sin Swagger)
 
-- Abrir: http://127.0.0.1:8000/docs
-- Orden sugerido para pruebas:
-  - POST /empresas/
-  - POST /empleados/
-  - POST /servicios/
-  - POST /citas/ (en header enviar X-Empresa-Id)
+- Panel: http://127.0.0.1:8000/app
+- Login inicial (superadmin):
+  - email: admin@saas.local
+  - password: Admin123!
+
+## 5) Flujo recomendado en el panel
+
+- Click en "Crear datos demo"
+- El panel mostrara el admin de la nueva empresa (email/password)
+- Cerrar sesion y entrar con ese admin para validar aislamiento por tenant
+
+## 6) Endpoints de autenticacion
+
+- POST /auth/login
+- GET /auth/me
+- POST /usuarios/admin-empresa (solo superadmin)
+
+## 7) Nota multi-tenant
+
+- El rol admin_empresa solo puede leer/escribir su propia empresa.
+- El rol superadmin puede operar cualquier empresa.

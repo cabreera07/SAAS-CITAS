@@ -18,6 +18,7 @@ class Empresa(Base):
     empleados: Mapped[list["Empleado"]] = relationship(back_populates="empresa", cascade="all, delete-orphan")
     servicios: Mapped[list["Servicio"]] = relationship(back_populates="empresa", cascade="all, delete-orphan")
     citas: Mapped[list["Cita"]] = relationship(back_populates="empresa", cascade="all, delete-orphan")
+    usuarios: Mapped[list["Usuario"]] = relationship(back_populates="empresa")
 
 
 class Empleado(Base):
@@ -59,3 +60,20 @@ class Cita(Base):
     empresa: Mapped["Empresa"] = relationship(back_populates="citas")
     empleado: Mapped["Empleado"] = relationship(back_populates="citas")
     servicio: Mapped["Servicio"] = relationship(back_populates="citas")
+
+
+class Usuario(Base):
+    __tablename__ = "usuarios"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    email: Mapped[str] = mapped_column(String(255), nullable=False, unique=True, index=True)
+    nombre: Mapped[str] = mapped_column(String(120), nullable=False)
+    hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
+    role: Mapped[str] = mapped_column(String(30), nullable=False, index=True)
+    empresa_id: Mapped[int | None] = mapped_column(
+        ForeignKey("empresas.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+
+    empresa: Mapped["Empresa | None"] = relationship(back_populates="usuarios")
